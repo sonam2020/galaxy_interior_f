@@ -1854,3 +1854,92 @@ td select {
     font-family: 'Cormorant Garamond', serif;
     font-weight: 800;
 }
+
+.logo {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.logo-image {
+  width: 180px;
+  height: 65px;
+  object-fit: contain;
+  display: block;
+}
+
+/* Responsive for mobile */
+@media (max-width: 768px) {
+  .logo-image {
+    width: 145px;
+    height: 55px;
+  }
+}
+
+@media (max-width: 480px) {
+  .logo-image {
+    width: 125px;
+    height: 48px;
+  }
+}
+
+/* Logo Styling */
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.logo-image {
+  width: 200px;
+  height: 75px;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+/* Hover Effect */
+.logo:hover .logo-image {
+  transform: scale(1.05);
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+  .logo-image {
+    width: 160px;
+    height: 60px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .logo-image {
+    width: 135px;
+    height: 50px;
+  }
+}
+
+.footer-logo {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  max-width: 150px;
+}
+
+.footer-logo-image {
+  width: 130px;
+  height: 50px;
+  object-fit: contain;
+  display: block;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .footer-logo-image {
+    width: 110px;
+    height: 45px;
+  }
+}
