@@ -13,7 +13,7 @@ import {
 const IMG = {
   hero: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2000&q=90',
   about: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1100&q=85',
-  kitchen: '/meets_comfort.jpeg',
+  kitchen: 'meets_comfort.jpeg',
   living: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1000&q=85',
   bedroom: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1000&q=85',
   office: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1000&q=85',
@@ -109,7 +109,7 @@ function Footer() {
     <div>
       <Link to="/" className="footer-logo">
   <img
-    src="logo/Galaxy interiors logo 1 (1).webp"
+    src="logo/footer_logo.webp"
     alt="Galaxy Interiors"
     className="footer-logo-image"
   />
@@ -172,7 +172,11 @@ function Home({ projects, services, testimonials }) {
     <section className="hero" style={{ backgroundImage: `linear-gradient(90deg,rgba(35,20,13,.76),rgba(35,20,13,.12)),url(${IMG.hero})` }}><div className="container hero-content"><span className="eyebrow light">GALAXY INTERIORS · GHAZIABAD</span><h1>DESIGNING SPACES.<br />CREATING<br /><em>EXPERIENCES.</em></h1><p>Thoughtfully designed interiors that reflect your lifestyle and personality.</p><div className="hero-actions"><Link className="btn btn-primary" to="/projects">EXPLORE OUR PROJECTS <ArrowRight size={16} /></Link><Link className="btn btn-outline-light" to="/contact">GET IN TOUCH</Link></div></div><div className="hero-note">INTERIORS THAT FEEL LIKE YOU <span>01 — 04</span></div></section>
     <section className="intro-section container"><div className="intro-image"><img src={IMG.kitchen} alt="Modern interior kitchen" /></div><div className="intro-copy"><span className="eyebrow">WELCOME TO GALAXY</span><h2>WHERE ELEGANCE<br />MEETS COMFORT</h2><p>Galaxy Interiors is a creative interior design studio that transforms spaces into beautiful, functional, and aesthetically pleasing environments. We blend thoughtful design with your everyday needs.</p><Link className="text-link" to="/about">DISCOVER MORE <ArrowRight size={15} /></Link></div></section>
     <section className="section container"><SectionHead eyebrow="WHAT WE DO" title="COMPLETE INTERIOR SOLUTIONS" desc="From homes to workplaces, we create spaces that combine creativity, functionality and timeless style." /><div className="services-grid">{services.map((s, i) => <ServiceCard service={s} i={i} key={`${s[0]}-${i}`} />)}</div></section>
-    <section className="section projects-section"><div className="container"><div className="section-top"><SectionHead eyebrow="FEATURED PROJECTS" title="A GLIMPSE OF OUR WORK" desc="A selection of spaces shaped around the people who live and work in them." /><Link className="text-link" to="/projects">VIEW ALL PROJECTS <ArrowRight size={15} /></Link></div><div className="projects-grid">{featured.map(p => <ProjectCard key={p.id} project={p} onClick={() => { window.location.href = '/projects'; }} />)}</div></div></section>
+    <section className="section projects-section"><div className="container"><div className="section-top">
+      <SectionHead eyebrow="FEATURED PROJECTS" title="A GLIMPSE OF OUR WORK" desc="A selection of spaces shaped around the people who live and work in them." />
+      <Link className="text-link" to="/projects">VIEW ALL PROJECTS <ArrowRight size={15} /></Link>
+      </div><div className="projects-grid">{featured.map(p => <ProjectCard key={p.id} project={p} onClick={() => { window.location.href = '/projects'; }} />)}</div>
+      </div></section>
     <section className="approach-band"><div className="container approach-inner"><div><span className="eyebrow light">OUR PROMISE</span><h2>GOOD DESIGN IS<br />FELT EVERY DAY.</h2></div>{[['01', 'Understand your vision'], ['02', 'Thoughtful planning'], ['03', 'Personalised design'], ['04', 'Seamless execution']].map(x => <div className="approach-item" key={x[0]}><span>{x[0]}</span><p>{x[1]}</p></div>)}</div></section>
     <section className="section container"><SectionHead eyebrow="KIND WORDS" title="BUILT ON TRUST, MADE WITH CARE" center /><div className="testimonial-grid">{testimonials.filter(t => t.published).slice(0, 2).map(t => <div className="testimonial" key={t.id}><div className="stars">★★★★★</div><p>“{t.quote}”</p><strong>{t.name}</strong><small>{t.place}</small></div>)}</div>{!testimonials.length && <p className="empty-state">Customer reviews will be added soon.</p>}</section>
     <section className="cta-section"><div className="container cta-inner"><div><span className="eyebrow light">HAVE A PROJECT IN MIND?</span><h2>LET'S CREATE SOMETHING<br />BEAUTIFUL TOGETHER.</h2></div><Link to="/contact" className="btn btn-cream">START A CONVERSATION <ArrowUpRight size={16} /></Link></div></section>
