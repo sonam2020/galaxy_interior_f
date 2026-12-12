@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Routes, Route, Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  ArrowRight, ArrowUpRight, Menu, X, Phone, Mail, MapPin, Check,
-  MessageSquare, BriefcaseBusiness, Star, FileText, LayoutDashboard,
-  Eye, LogOut, Search
+  ArrowRight, ArrowUpRight, Menu, X, Phone, Mail, MapPin, Check
 } from 'lucide-react';
 import {
-  getServices, getProjects, getTestimonials, getBlogs, getEnquiries,
+  getServices, getProjects, getTestimonials, getBlogs,
   submitEnquiry
 } from './services/api';
+import SEO from "./components/SEO";
+import Admin from './admin/Admin';
 
 const IMG = {
   hero: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2000&q=90',
@@ -38,54 +38,56 @@ const initialBlogs = [
   { id: 1, title: 'How to Plan a Modular Kitchen in Ghaziabad', category: 'Kitchen Design', date: '2026-11-20', excerpt: 'A practical guide to layouts, storage, finishes and lighting for a kitchen that works beautifully.', published: true }
 ];
 
+// Case-insensitive field lookup — works regardless of how Google Sheets headers are capitalised
+const getVal = (obj, ...keys) => {
+  if (!obj || typeof obj !== 'object') return undefined;
+  for (const key of keys) {
+    const match = Object.keys(obj).find(k => k.toLowerCase() === key.toLowerCase());
+    if (match !== undefined && obj[match] !== '' && obj[match] !== null) return obj[match];
+  }
+  return undefined;
+};
 const isPublished = value => value === true || String(value).toLowerCase() === 'true' || value === 1 || value === '1';
 const imagePath = (value, fallback) => {
   if (!value) return fallback;
   const path = String(value).trim();
+  if (!path) return fallback;
   if (/^https?:\/\//i.test(path) || path.startsWith('data:')) return path;
   return path.startsWith('/') ? path : `/${path.replace(/^public\//, '')}`;
 };
 const normalizeProject = (p, i) => ({
-  ...p,
-  id: p.id ?? i + 1,
-  title: p.title || p.name || 'Untitled project',
-  category: p.category || 'Residential',
-  location: p.location || '',
-  image: imagePath(p.image, IMG.living),
-  description: p.description || '',
-  featured: isPublished(p.featured)
+  id: getVal(p, 'id') ?? i + 1,
+  title: getVal(p, 'title', 'name') || 'Untitled project',
+  category: getVal(p, 'category') || 'Residential',
+  location: getVal(p, 'location') || '',
+  image: imagePath(getVal(p, 'image'), IMG.living),
+  description: getVal(p, 'description', 'details') || '',
+  featured: isPublished(getVal(p, 'featured'))
 });
 const normalizeTestimonial = (t, i) => ({
-  ...t,
-  id: t.id ?? i + 1,
-  name: t.name || 'Customer',
-  place: t.place || t.location || '',
-  quote: t.quote || t.review || t.message || '',
-  published: t.published === undefined ? true : isPublished(t.published)
+  id: getVal(t, 'id') ?? i + 1,
+  name: getVal(t, 'name') || 'Customer',
+  place: getVal(t, 'place', 'location', 'city') || '',
+  quote: getVal(t, 'quote', 'review', 'message', 'testimonial') || '',
+  published: getVal(t, 'published') == null ? true : isPublished(getVal(t, 'published'))
 });
 const normalizeBlog = (b, i) => ({
-  ...b,
-  id: b.id ?? i + 1,
-  title: b.title || 'Untitled blog',
-  category: b.category || 'Interior Design',
-  date: b.date || b.createdAt || '',
-  excerpt: b.excerpt || b.description || '',
-  published: b.published === undefined ? true : isPublished(b.published)
+  id: getVal(b, 'id') ?? i + 1,
+  title: getVal(b, 'title') || 'Untitled blog',
+  category: getVal(b, 'category') || 'Interior Design',
+  date: getVal(b, 'date', 'createdAt', 'created_at', 'publishedAt') || '',
+  excerpt: getVal(b, 'excerpt', 'description', 'summary', 'content') || '',
+  image: getVal(b, 'image', 'thumbnail') || '',
+  published: getVal(b, 'published') == null ? true : isPublished(getVal(b, 'published'))
 });
 const normalizeService = (s, i) => {
   if (Array.isArray(s)) return s;
   return [
-    s.name || s.title || `Service ${i + 1}`,
-    s.description || s.details || '',
-    imagePath(s.image, initialServices[i]?.[2] || IMG.living)
+    getVal(s, 'name', 'title', 'service') || `Service ${i + 1}`,
+    getVal(s, 'description', 'details', 'about') || '',
+    imagePath(getVal(s, 'image', 'photo', 'img'), initialServices[i]?.[2] || IMG.living)
   ];
 };
-const normalizeEnquiry = (e, i) => ({
-  ...e,
-  id: e.id ?? i + 1,
-  date: e.date || e.createdAt || '',
-  status: e.status || 'New Enquiry'
-});
 
 function Header() {
   const [open, setOpen] = useState(false);
@@ -169,8 +171,14 @@ function EnquiryForm({ services }) {
 function Home({ projects, services, testimonials }) {
   const featured = projects.filter(p => p.featured).slice(0, 4);
   return <>
+      <SEO
+        title="Best Interior Designers in Ghaziabad"
+        description="Galaxy Interiors offers modern home interiors, residential interior design, modular kitchens and commercial interior solutions in Ghaziabad, Wave City and Delhi NCR."
+        keywords="Interior Designers in Ghaziabad, Home Interior Design, Modular Kitchen Ghaziabad, Residential Interior Design, Commercial Interior Design"
+        url="/"
+      />
     <section className="hero" style={{ backgroundImage: `linear-gradient(90deg,rgba(35,20,13,.76),rgba(35,20,13,.12)),url(${IMG.hero})` }}><div className="container hero-content"><span className="eyebrow light">GALAXY INTERIORS · GHAZIABAD</span><h1>DESIGNING SPACES.<br />CREATING<br /><em>EXPERIENCES.</em></h1><p>Thoughtfully designed interiors that reflect your lifestyle and personality.</p><div className="hero-actions"><Link className="btn btn-primary" to="/projects">EXPLORE OUR PROJECTS <ArrowRight size={16} /></Link><Link className="btn btn-outline-light" to="/contact">GET IN TOUCH</Link></div></div><div className="hero-note">INTERIORS THAT FEEL LIKE YOU <span>01 — 04</span></div></section>
-    <section className="intro-section container"><div className="intro-image"><img src={IMG.kitchen} alt="Modern interior kitchen" /></div><div className="intro-copy"><span className="eyebrow">WELCOME TO GALAXY</span><h2>WHERE ELEGANCE<br />MEETS COMFORT</h2><p>Galaxy Interiors is a creative interior design studio that transforms spaces into beautiful, functional, and aesthetically pleasing environments. We blend thoughtful design with your everyday needs.</p><Link className="text-link" to="/about">DISCOVER MORE <ArrowRight size={15} /></Link></div></section>
+    <section className="intro-section container"><div className="intro-image"><img src={IMG.kitchen} alt="Modern modular kitchen interior design by Galaxy Interiors in Ghaziabad" /></div><div className="intro-copy"><span className="eyebrow">WELCOME TO GALAXY</span><h2>WHERE ELEGANCE<br />MEETS COMFORT</h2><p>Galaxy Interiors is a creative interior design studio that transforms spaces into beautiful, functional, and aesthetically pleasing environments. We blend thoughtful design with your everyday needs.</p><Link className="text-link" to="/about">DISCOVER MORE <ArrowRight size={15} /></Link></div></section>
     <section className="section container"><SectionHead eyebrow="WHAT WE DO" title="COMPLETE INTERIOR SOLUTIONS" desc="From homes to workplaces, we create spaces that combine creativity, functionality and timeless style." /><div className="services-grid">{services.map((s, i) => <ServiceCard service={s} i={i} key={`${s[0]}-${i}`} />)}</div></section>
     <section className="section projects-section"><div className="container"><div className="section-top">
       <SectionHead eyebrow="FEATURED PROJECTS" title="A GLIMPSE OF OUR WORK" desc="A selection of spaces shaped around the people who live and work in them." />
@@ -183,30 +191,72 @@ function Home({ projects, services, testimonials }) {
   </>;
 }
 function About() {
-  return <><PageBanner title="About Us" /><section className="section container split-section"><div className="split-image"><img src={IMG.about} alt="Interior design" /></div><div><span className="eyebrow">OUR STORY</span><h2>WHERE ELEGANCE<br />MEETS COMFORT</h2><p>Galaxy Interiors transforms ordinary spaces into extraordinary experiences. We believe a home should be more than beautiful — it should feel like you. Our approach brings together aesthetics, functionality and your unique lifestyle.</p><p>Based in Ghaziabad, we work with homeowners and businesses across Ghaziabad and Wave City to create considered, comfortable spaces.</p></div></section><section className="container approach-strip">{[['01', 'Understand', 'We listen to your needs and vision.'], ['02', 'Plan', 'We plan every detail with purpose.'], ['03', 'Design', 'We bring your style to life.'], ['04', 'Execute', 'We deliver with care and attention.']].map(a => <div key={a[0]}><span>{a[0]}</span><h3>{a[1]}</h3><p>{a[2]}</p></div>)}</section><section className="section container split-section reverse"><div><span className="eyebrow">OUR PHILOSOPHY</span><h2>A PASSION FOR<br />BEAUTIFUL SPACES</h2><p>We believe great design is not just about looks — it is about how a space makes you feel. That is why we create interiors that are elegant, comfortable and timeless.</p><Link to="/contact" className="text-link">LET'S TALK <ArrowRight size={15} /></Link></div><div className="split-image"><img src={IMG.bedroom} alt="Elegant bedroom" /></div></section></>;
+  return <>
+  <SEO
+  title="About Galaxy Interiors"
+  description="Learn about Galaxy Interiors, offering creative residential and commercial interior design solutions in Ghaziabad and Delhi NCR."
+  keywords="About Galaxy Interiors, Interior Designers Ghaziabad, Interior Design Company"
+  url="/about"
+/>
+  <PageBanner title="About Us" /><section className="section container split-section"><div className="split-image"><img src={IMG.about} alt="Interior design" /></div><div><span className="eyebrow">OUR STORY</span><h2>WHERE ELEGANCE<br />MEETS COMFORT</h2><p>Galaxy Interiors transforms ordinary spaces into extraordinary experiences. We believe a home should be more than beautiful — it should feel like you. Our approach brings together aesthetics, functionality and your unique lifestyle.</p><p>Based in Ghaziabad, we work with homeowners and businesses across Ghaziabad and Wave City to create considered, comfortable spaces.</p></div></section><section className="container approach-strip">{[['01', 'Understand', 'We listen to your needs and vision.'], ['02', 'Plan', 'We plan every detail with purpose.'], ['03', 'Design', 'We bring your style to life.'], ['04', 'Execute', 'We deliver with care and attention.']].map(a => <div key={a[0]}><span>{a[0]}</span><h3>{a[1]}</h3><p>{a[2]}</p></div>)}</section><section className="section container split-section reverse"><div><span className="eyebrow">OUR PHILOSOPHY</span><h2>A PASSION FOR<br />BEAUTIFUL SPACES</h2><p>We believe great design is not just about looks — it is about how a space makes you feel. That is why we create interiors that are elegant, comfortable and timeless.</p><Link to="/contact" className="text-link">LET'S TALK <ArrowRight size={15} /></Link></div><div className="split-image"><img src={IMG.bedroom} alt="Elegant bedroom" /></div></section></>;
 }
 function Services({ services }) {
-  return <><PageBanner title="Our Services" /><section className="section container"><SectionHead eyebrow="WHAT WE DO" title="COMPLETE INTERIOR SOLUTIONS" desc="From homes to workplaces, we offer end-to-end interior design services that combine creativity, functionality and timeless style." /><div className="service-detail-grid">{services.map((s, i) => <article className="service-detail" key={`${s[0]}-${i}`}><img src={s[2]} alt={s[0]} /><div><span className="eyebrow">0{i + 1} / OUR SERVICES</span><h3>{s[0]}</h3><p>{s[1]}</p><Link to="/contact" className="text-link">DISCUSS YOUR PROJECT <ArrowRight size={15} /></Link></div></article>)}</div></section><section className="cta-section"><div className="container cta-inner"><h2>READY TO TRANSFORM<br />YOUR SPACE?</h2><Link to="/contact" className="btn btn-cream">GET A QUOTE <ArrowRight size={16} /></Link></div></section></>;
+  return <>
+  <SEO
+  title="Interior Design Services in Ghaziabad"
+  description="Explore Galaxy Interiors services including residential interiors, modular kitchens and commercial interior design."
+  keywords="Interior Design Services, Modular Kitchen Ghaziabad, Residential Interior Design"
+  url="/services"
+/>
+  <PageBanner title="Our Services" /><section className="section container"><SectionHead eyebrow="WHAT WE DO" title="COMPLETE INTERIOR SOLUTIONS" desc="From homes to workplaces, we offer end-to-end interior design services that combine creativity, functionality and timeless style." /><div className="service-detail-grid">{services.map((s, i) => <article className="service-detail" key={`${s[0]}-${i}`}><img src={s[2]} alt={s[0]} /><div><span className="eyebrow">0{i + 1} / OUR SERVICES</span><h3>{s[0]}</h3><p>{s[1]}</p><Link to="/contact" className="text-link">DISCUSS YOUR PROJECT <ArrowRight size={15} /></Link></div></article>)}</div></section><section className="cta-section"><div className="container cta-inner"><h2>READY TO TRANSFORM<br />YOUR SPACE?</h2><Link to="/contact" className="btn btn-cream">GET A QUOTE <ArrowRight size={16} /></Link></div></section></>;
 }
 function Projects({ projects }) {
   const [filter, setFilter] = useState('All Projects');
   const [selected, setSelected] = useState(null);
   const cats = ['All Projects', 'Residential', 'Commercial', 'Kitchen', 'Others'];
   const shown = projects.filter(p => filter === 'All Projects' || p.category === filter);
-  return <><PageBanner title="Our Projects" /><section className="section container"><SectionHead eyebrow="FEATURED PROJECTS" title="A GLIMPSE OF OUR WORK" desc="Explore our completed interior design projects, crafted with creativity, precision and a deep understanding of each client's vision." /><div className="filter-row">{cats.map(c => <button className={filter === c ? 'filter active' : 'filter'} onClick={() => setFilter(c)} key={c}>{c}</button>)}</div><div className="projects-grid">{shown.map(p => <ProjectCard key={p.id} project={p} onClick={() => setSelected(p)} />)}</div>{!shown.length && <p className="empty-state">Projects will be added soon.</p>}</section>{selected && <div className="modal-backdrop" onClick={() => setSelected(null)}><div className="project-modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setSelected(null)}><X /></button><img src={selected.image} alt={selected.title} /><div><span className="eyebrow">{selected.category} · {selected.location}</span><h2>{selected.title}</h2><p>{selected.description}</p><Link className="btn btn-dark" to="/contact">ENQUIRE ABOUT A PROJECT <ArrowRight size={15} /></Link></div></div></div>}</>;
+  return <>
+  <SEO
+  title="Interior Design Projects"
+  description="Explore completed residential and commercial interior design projects by Galaxy Interiors in Ghaziabad and Delhi NCR."
+  keywords="Interior Design Projects, Home Interior Projects, Galaxy Interiors"
+  url="/projects"
+/>
+  <PageBanner title="Our Projects" /><section className="section container"><SectionHead eyebrow="FEATURED PROJECTS" title="A GLIMPSE OF OUR WORK" desc="Explore our completed interior design projects, crafted with creativity, precision and a deep understanding of each client's vision." /><div className="filter-row">{cats.map(c => <button className={filter === c ? 'filter active' : 'filter'} onClick={() => setFilter(c)} key={c}>{c}</button>)}</div><div className="projects-grid">{shown.map(p => <ProjectCard key={p.id} project={p} onClick={() => setSelected(p)} />)}</div>{!shown.length && <p className="empty-state">Projects will be added soon.</p>}</section>{selected && <div className="modal-backdrop" onClick={() => setSelected(null)}><div className="project-modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setSelected(null)}><X /></button><img src={selected.image} alt={selected.title} /><div><span className="eyebrow">{selected.category} · {selected.location}</span><h2>{selected.title}</h2><p>{selected.description}</p><Link className="btn btn-dark" to="/contact">ENQUIRE ABOUT A PROJECT <ArrowRight size={15} /></Link></div></div></div>}</>;
 }
 function Gallery({ projects }) {
   const [filter, setFilter] = useState('All');
   const [active, setActive] = useState(null);
   const cats = ['All', 'Living Room', 'Bedroom', 'Kitchen', 'Office', 'Others'];
   const shown = projects.filter(p => filter === 'All' || (filter === 'Kitchen' ? p.category === 'Kitchen' : filter === 'Office' ? p.category === 'Commercial' : filter === 'Others' ? p.category === 'Others' : p.title.toLowerCase().includes(filter.toLowerCase()) || p.category === 'Residential'));
-  return <><PageBanner title="Gallery" /><section className="section container"><SectionHead eyebrow="OUR GALLERY" title="INTERIORS THAT INSPIRE" desc="A curated collection of our design spaces, showcasing the perfect blend of style, comfort and functionality." /><div className="filter-row">{cats.map(c => <button key={c} className={filter === c ? 'filter active' : 'filter'} onClick={() => setFilter(c)}>{c}</button>)}</div><div className="gallery-grid">{shown.map(p => <button key={p.id} onClick={() => setActive(p)}><img src={p.image} alt={p.title} /><span>{p.title} <ArrowUpRight size={16} /></span></button>)}</div></section>{active && <div className="lightbox" onClick={() => setActive(null)}><button><X /></button><img src={active.image} alt={active.title} /><p>{active.title}</p></div>}</>;
+  return <>
+  <SEO
+  title="Interior Design Gallery"
+  description="View beautiful home interiors, modular kitchens and modern interior design ideas by Galaxy Interiors."
+  keywords="Interior Design Gallery, Modular Kitchen Images, Home Interior Designs"
+  url="/gallery"
+/>
+  <PageBanner title="Gallery" /><section className="section container"><SectionHead eyebrow="OUR GALLERY" title="INTERIORS THAT INSPIRE" desc="A curated collection of our design spaces, showcasing the perfect blend of style, comfort and functionality." /><div className="filter-row">{cats.map(c => <button key={c} className={filter === c ? 'filter active' : 'filter'} onClick={() => setFilter(c)}>{c}</button>)}</div><div className="gallery-grid">{shown.map(p => <button key={p.id} onClick={() => setActive(p)}><img src={p.image} alt={p.title} /><span>{p.title} <ArrowUpRight size={16} /></span></button>)}</div></section>{active && <div className="lightbox" onClick={() => setActive(null)}><button><X /></button><img src={active.image} alt={active.title} /><p>{active.title}</p></div>}</>;
 }
 function Blog({ blogs }) {
-  return <><PageBanner title="Journal" /><section className="section container"><SectionHead eyebrow="IDEAS & INSPIRATION" title="THE GALAXY JOURNAL" desc="Thoughtful ideas and practical inspiration for creating a home you love." /><div className="blog-grid">{blogs.filter(b => b.published).map(b => <article className="blog-card" key={b.id}><img src={imagePath(b.image, IMG.living)} alt={b.title} /><div><span className="eyebrow">{b.category} {b.date ? `· ${b.date}` : ''}</span><h3>{b.title}</h3><p>{b.excerpt}</p><Link to="/contact" className="text-link">ASK US MORE <ArrowRight size={15} /></Link></div></article>)}</div>{!blogs.length && <p className="empty-state">Blog posts will be added soon.</p>}</section></>;
+  return <>
+  <SEO
+  title="Interior Design Tips and Ideas"
+  description="Read useful interior design tips, home decoration ideas and modular kitchen inspiration from Galaxy Interiors."
+  keywords="Interior Design Tips, Home Decoration Ideas, Modular Kitchen Ideas"
+  url="/blog"
+/>
+  <PageBanner title="Journal" /><section className="section container"><SectionHead eyebrow="IDEAS & INSPIRATION" title="THE GALAXY JOURNAL" desc="Thoughtful ideas and practical inspiration for creating a home you love." /><div className="blog-grid">{blogs.filter(b => b.published).map(b => <article className="blog-card" key={b.id}><img src={imagePath(b.image, IMG.living)} alt={b.title} /><div><span className="eyebrow">{b.category} {b.date ? `· ${b.date}` : ''}</span><h3>{b.title}</h3><p>{b.excerpt}</p><Link to="/contact" className="text-link">ASK US MORE <ArrowRight size={15} /></Link></div></article>)}</div>{!blogs.length && <p className="empty-state">Blog posts will be added soon.</p>}</section></>;
 }
 function Contact({ services }) {
-  return <><PageBanner title="Contact Us" /><section className="section container contact-layout"><div className="contact-copy"><span className="eyebrow">LET'S CONNECT</span><h2>LET'S CREATE<br />SOMETHING BEAUTIFUL.</h2><p>Have a project in mind? Get in touch with us to discuss your ideas and explore how we can bring your vision to life.</p><div className="contact-info"><div><Mail /><span><b>Email Us</b><small>hello@galaxyinteriors.com</small></span></div><div><Phone /><span><b>Call Us</b><small>+91 98765 43210</small></span></div><div><MapPin /><span><b>Service Areas</b><small>Ghaziabad · Wave City · Delhi NCR</small></span></div></div><a className="whatsapp-link" href="https://wa.me/919876543210" target="_blank" rel="noreferrer">CHAT ON WHATSAPP <ArrowUpRight size={15} /></a></div><div className="contact-form-card"><h3>SEND US A MESSAGE</h3><p>Tell us about the space you have in mind.</p><EnquiryForm services={services} /></div></section><section className="map-section"><div className="container map-placeholder"><MapPin size={28} /><h3>Serving Ghaziabad & Wave City</h3><p>Contact us to arrange a site visit and consultation.</p></div></section></>;
+  return <>
+  <SEO
+  title="Contact Galaxy Interiors"
+  description="Contact Galaxy Interiors for residential interior design, modular kitchens and commercial interior solutions in Ghaziabad."
+  keywords="Contact Interior Designer Ghaziabad, Galaxy Interiors Contact"
+  url="/contact"
+/>
+  <PageBanner title="Contact Us" /><section className="section container contact-layout"><div className="contact-copy"><span className="eyebrow">LET'S CONNECT</span><h2>LET'S CREATE<br />SOMETHING BEAUTIFUL.</h2><p>Have a project in mind? Get in touch with us to discuss your ideas and explore how we can bring your vision to life.</p><div className="contact-info"><div><Mail /><span><b>Email Us</b><small>hello@galaxyinteriors.com</small></span></div><div><Phone /><span><b>Call Us</b><small>+91 98765 43210</small></span></div><div><MapPin /><span><b>Service Areas</b><small>Ghaziabad · Wave City · Delhi NCR</small></span></div></div><a className="whatsapp-link" href="https://wa.me/919876543210" target="_blank" rel="noreferrer">CHAT ON WHATSAPP <ArrowUpRight size={15} /></a></div><div className="contact-form-card"><h3>SEND US A MESSAGE</h3><p>Tell us about the space you have in mind.</p><EnquiryForm services={services} /></div></section><section className="map-section"><div className="container map-placeholder"><MapPin size={28} /><h3>Serving Ghaziabad & Wave City</h3><p>Contact us to arrange a site visit and consultation.</p></div></section></>;
 }
 function AdminLogin() {
   const [email, setEmail] = useState('admin@galaxyinteriors.com');
@@ -220,52 +270,6 @@ function AdminLogin() {
     } else setError('Invalid credentials. Please try again.');
   };
   return <div className="login-page"><form className="login-card" onSubmit={submit}><Link to="/" className="logo"><span className="logo-main">GALAXY</span><span className="logo-sub">— INTERIORS —</span></Link><span className="eyebrow">ADMIN PORTAL</span><h1>Welcome back.</h1><p>Sign in to view website content and enquiries.</p>{error && <div className="error-msg">{error}</div>}<label>Email Address<input type="email" value={email} onChange={e => setEmail(e.target.value)} required /></label><label>Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} required /></label><button className="btn btn-dark">SIGN IN <ArrowRight size={16} /></button><small>Demo login: admin@galaxyinteriors.com / Galaxy@123</small><Link to="/">← Back to website</Link></form></div>;
-}
-function EnquiryTable({ items }) {
-  return <div className="table-wrap"><table><thead><tr><th>Customer</th><th>Contact</th><th>Message</th><th>Status</th><th>Date</th></tr></thead><tbody>{items.map(e => <tr key={e.id}><td><b>{e.name}</b><small>{e.email}</small></td><td>{e.phone}</td><td className="message-cell">{e.message}</td><td>{e.status}</td><td>{e.date ? new Date(e.date).toLocaleDateString() : '—'}</td></tr>)}</tbody></table>{!items.length && <div className="empty-state">No enquiries received yet.</div>}</div>;
-}
-function Admin() {
-  const nav = useNavigate();
-  const [tab, setTab] = useState('Overview');
-  const [projects, setProjects] = useState([]);
-  const [testimonials, setTestimonials] = useState([]);
-  const [blogs, setBlogs] = useState([]);
-  const [enquiries, setEnquiries] = useState([]);
-  const [search, setSearch] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  useEffect(() => {
-    if (sessionStorage.getItem('galaxy_admin') !== 'yes') { nav('/admin/login'); return; }
-    let active = true;
-    async function loadAdminData() {
-      try {
-        const [p, t, b, e] = await Promise.all([getProjects(), getTestimonials(), getBlogs(), getEnquiries()]);
-        if (!active) return;
-        setProjects((p || []).map(normalizeProject));
-        setTestimonials((t || []).map(normalizeTestimonial));
-        setBlogs((b || []).map(normalizeBlog));
-        setEnquiries((e || []).map(normalizeEnquiry));
-      } catch (err) {
-        console.error('Admin API Error:', err);
-        if (active) setError(err.message || 'Unable to load admin data.');
-      } finally { if (active) setLoading(false); }
-    }
-    loadAdminData();
-    return () => { active = false; };
-  }, [nav]);
-  const logout = () => { sessionStorage.removeItem('galaxy_admin'); nav('/admin/login'); };
-  const filteredEnquiries = enquiries.filter(e => `${e.name || ''}${e.email || ''}${e.phone || ''}`.toLowerCase().includes(search.toLowerCase()));
-  const counts = [['Total enquiries', enquiries.length, MessageSquare], ['Projects', projects.length, BriefcaseBusiness], ['Testimonials', testimonials.length, Star], ['Published blogs', blogs.filter(x => x.published).length, FileText]];
-  const contentItems = tab === 'Projects' ? projects : tab === 'Testimonials' ? testimonials : blogs;
-  return <div className="admin-shell"><aside className="admin-sidebar"><Link to="/" className="logo"><span className="logo-main">GALAXY</span><span className="logo-sub">— ADMIN —</span></Link><div className="admin-label">WORKSPACE</div>{[['Overview', LayoutDashboard], ['Enquiries', MessageSquare], ['Projects', BriefcaseBusiness], ['Testimonials', Star], ['Blog Posts', FileText]].map(([n, I]) => <button key={n} className={tab === n ? 'admin-nav active' : 'admin-nav'} onClick={() => setTab(n)}><I size={18} />{n}{n === 'Enquiries' && enquiries.length > 0 && <span>{enquiries.length}</span>}</button>)}<div className="admin-sidebar-bottom"><Link to="/" target="_blank"><Eye size={17} /> View website</Link><button onClick={logout}><LogOut size={17} /> Sign out</button></div></aside>
-    <main className="admin-main"><header className="admin-top"><div><span className="eyebrow">GALAXY INTERIORS / ADMIN</span><h1>{tab}</h1></div><div className="admin-user"><span>GI</span><div><b>Administrator</b><small>Website Manager</small></div></div></header>
-      {loading && <p className="empty-state">Loading data from Google Sheets...</p>}
-      {error && <div className="error-msg">{error}</div>}
-      {!loading && !error && tab === 'Overview' && <><div className="stats-grid">{counts.map(([n, v, I]) => <div className="stat-card" key={n}><span><I /></span><p>{n}</p><strong>{v}</strong></div>)}</div><div className="admin-panel"><div className="panel-heading"><div><h2>Recent enquiries</h2><p>Latest messages received from your website.</p></div><button className="text-link" onClick={() => setTab('Enquiries')}>VIEW ALL <ArrowRight size={14} /></button></div><EnquiryTable items={enquiries.slice(0, 5)} /></div></>}
-      {!loading && !error && tab === 'Enquiries' && <div className="admin-panel"><div className="panel-heading"><div><h2>All enquiries</h2><p>Customer messages submitted through your website.</p></div><div className="search-box"><Search size={16} /><input placeholder="Search enquiries..." value={search} onChange={e => setSearch(e.target.value)} /></div></div><EnquiryTable items={filteredEnquiries} /></div>}
-      {!loading && !error && ['Projects', 'Testimonials', 'Blog Posts'].includes(tab) && <div className="admin-panel"><div className="panel-heading"><div><h2>{tab === 'Blog Posts' ? 'Blog posts' : tab}</h2><p>Content loaded from your Google Sheets database.</p></div></div><div className="content-list">{contentItems.map(item => <div className="content-row" key={item.id}>{tab === 'Projects' && <img src={item.image} alt="" />}<div className="content-info"><b>{item.title || item.name}</b><small>{tab === 'Projects' ? `${item.category} · ${item.location}` : tab === 'Testimonials' ? item.place : `${item.category} · ${item.date}`}</small></div><span className={`status-pill ${item.published ? 'published' : 'draft'}`}>{tab === 'Projects' ? (item.featured ? 'Featured' : 'Project') : (item.published ? 'Published' : 'Draft')}</span></div>)}{!contentItems.length && <div className="empty-state">No records found in this sheet.</div>}</div></div>}
-      <p className="admin-api-note">Data is being read from Google Sheets. Add/Edit/Delete and enquiry status updates need matching backend actions in Code.gs.</p>
-    </main></div>;
 }
 function App() {
   const [projects, setProjects] = useState(initialProjects);
@@ -305,7 +309,8 @@ function App() {
       <Route path="/gallery" element={<Gallery projects={projects} />} />
       <Route path="/blog" element={<Blog blogs={blogs} />} />
       <Route path="/contact" element={<Contact services={services} />} />
-    </Routes><Footer /></>} />
+    </Routes>
+    <Footer /></>} />
   </Routes>;
 }
 export default App;
